@@ -612,7 +612,7 @@ require_once "../includes/sidebar.php";
                                 </div>
 
                                 <div class="col-12 text-end">
-                                    <button type="button" class="btn btn-danger btn-sm rounded-0 remove-variant-btn">Xóa dòng</button>
+                                    <button type="button" class="btn btn-danger btn-sm rounded-0 remove-variant-btn">Xóa biến thể</button>
                                 </div>
                             </div>
                         </div>
@@ -784,7 +784,7 @@ require_once "../includes/sidebar.php";
             </div>
 
             <div class="col-12 text-end">
-                <button type="button" class="btn btn-danger btn-sm rounded-0 remove-variant-btn">Xóa dòng</button>
+                <button type="button" class="btn btn-danger btn-sm rounded-0 remove-variant-btn">Xóa biến thể</button>
             </div>
         </div>
     </div>

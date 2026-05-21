@@ -75,14 +75,47 @@ require_once "../includes/navbar.php";
 
 <section class="py-5">
     <div class="container">
+        <?php if (!empty($_SESSION['flash_success'])): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_success']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_success']); ?>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['flash_warning'])): ?>
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_warning']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_warning']); ?>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['flash_error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_error']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
                 <h1 class="section-title text-start mb-1">CHI TIẾT ĐƠN HÀNG</h1>
                 <p class="text-muted mb-0">Mã đơn: <strong><?= e($order['order_code']); ?></strong></p>
             </div>
-            <span class="badge <?= e($statusInfo['class']); ?> px-3 py-2">
-                <?= e($statusInfo['label']); ?>
-            </span>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge <?= e($statusInfo['class']); ?> px-3 py-2">
+                    <?= e($statusInfo['label']); ?>
+                </span>
+                <?php if ($order['order_status'] === 'pending'): ?>
+                    <form action="/BT3/user/cancel-order.php" method="POST"
+                          onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?<?= $order['payment_status'] === 'paid' ? ' Bạn đã thanh toán — shop sẽ liên hệ hoàn tiền.' : ''; ?>')">
+                        <input type="hidden" name="order_id" value="<?= (int)$order['id']; ?>">
+                        <button type="submit" class="btn btn-outline-danger rounded-0 btn-sm">
+                            Hủy đơn hàng
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
         </div>
 
         <div class="row g-4 mb-4">

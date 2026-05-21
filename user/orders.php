@@ -57,6 +57,28 @@ require_once "../includes/navbar.php";
     <div class="container">
         <h1 class="section-title text-start mb-4">ĐƠN HÀNG CỦA TÔI</h1>
 
+        <?php if (!empty($_SESSION['flash_success'])): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_success']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_success']); ?>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['flash_warning'])): ?>
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_warning']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_warning']); ?>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['flash_error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <?= e($_SESSION['flash_error']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
         <?php if ($result && $result->num_rows > 0): ?>
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
@@ -68,7 +90,7 @@ require_once "../includes/navbar.php";
                             <th>Trạng thái</th>
                             <th>Tổng tiền</th>
                             <th>Ngày tạo</th>
-                            <th>Chi tiết</th>
+                            <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -89,9 +111,20 @@ require_once "../includes/navbar.php";
                                 <td><strong><?= format_price($order['total_amount']); ?></strong></td>
                                 <td><?= e($order['created_at']); ?></td>
                                 <td>
-                                    <a href="/BT3/user/order-detail.php?id=<?= (int)$order['id']; ?>" class="btn btn-dark btn-sm rounded-0">
-                                        Xem
-                                    </a>
+                                    <div class="d-flex gap-2">
+                                        <a href="/BT3/user/order-detail.php?id=<?= (int)$order['id']; ?>" class="btn btn-dark btn-sm rounded-0">
+                                            Xem
+                                        </a>
+                                        <?php if ($order['order_status'] === 'pending'): ?>
+                                            <form action="/BT3/user/cancel-order.php" method="POST"
+                                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn <?= e($order['order_code']); ?>?')">
+                                                <input type="hidden" name="order_id" value="<?= (int)$order['id']; ?>">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-0">
+                                                    Hủy
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endwhile; ?>
