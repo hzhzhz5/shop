@@ -1,0 +1,135 @@
+# 🍍 Dứa Store
+
+Website bán hàng thời trang (giày, quần áo, phụ kiện) xây dựng bằng PHP thuần + MySQL.
+
+---
+
+## Yêu cầu hệ thống
+
+| Công nghệ | Phiên bản tối thiểu |
+|-----------|-------------------|
+| PHP | 7.4+ |
+| MySQL | 5.7+ |
+| Web server | Apache (XAMPP / Laragon / WAMP) |
+
+---
+
+## Cài đặt
+
+### Bước 1 — Clone project
+
+```bash
+git clone <your-repo-url>
+```
+
+Đặt thư mục project vào đúng vị trí web root:
+
+| Môi trường | Đường dẫn |
+|------------|-----------|
+| XAMPP (Windows) | `C:\xampp\htdocs\BT3` |
+| XAMPP (macOS) | `/Applications/XAMPP/htdocs/BT3` |
+| Laragon | `C:\laragon\www\BT3` |
+
+### Bước 2 — Import database
+
+1. Mở **phpMyAdmin** tại `http://localhost/phpmyadmin`
+2. Tạo database mới tên **`shop_db`** (collation: `utf8mb4_unicode_ci`)
+3. Chọn database `shop_db` → tab **Import** → chọn file `shop_db.sql` → **Go**
+
+### Bước 3 — Kiểm tra cấu hình database
+
+Mở file `config/database.php` và kiểm tra các thông số kết nối:
+
+```php
+$host     = "localhost";
+$username = "root";
+$password = "";        // Mặc định XAMPP để trống, Laragon là "root"
+$database = "shop_db";
+```
+
+Nếu bạn đặt mật khẩu MySQL khác thì sửa `$password` cho khớp.
+
+### Bước 4 — Seed tài khoản mẫu
+
+Truy cập URL sau trên trình duyệt (chỉ cần chạy **một lần**):
+
+```
+http://localhost/BT3/seed_users.php
+```
+
+Khi thấy thông báo **"Seed users xong"** thì đã xong. Sau đó **xóa file `seed_users.php`** để tránh bị chạy lại.
+
+---
+
+## Tài khoản mặc định
+
+| Vai trò | Email | Mật khẩu |
+|---------|-------|----------|
+| Admin | admin@gmail.com | 123456 |
+| Khách hàng | user@gmail.com | 123456 |
+
+---
+
+## Truy cập
+
+| Trang | URL |
+|-------|-----|
+| Trang chủ | `http://localhost/BT3` |
+| Đăng nhập | `http://localhost/BT3/auth/login.php` |
+| Admin panel | `http://localhost/BT3/admin/dashboard.php` |
+
+---
+
+## Cấu trúc thư mục
+
+```
+BT3/
+├── admin/              # Quản trị: sản phẩm, danh mục, đơn hàng
+├── ajax/               # Xử lý AJAX: thêm giỏ hàng, tính phí ship
+├── assets/             # CSS, JS, hình ảnh tĩnh
+├── auth/               # Đăng nhập, đăng ký, đăng xuất
+├── config/             # Kết nối database
+├── includes/           # Header, navbar, footer, helper functions
+├── uploads/            # Ảnh sản phẩm do admin upload
+├── user/               # Trang khách: xem & hủy đơn hàng
+├── index.php           # Trang chủ
+├── products.php        # Danh sách sản phẩm
+├── product-detail.php  # Chi tiết sản phẩm
+├── cart.php            # Giỏ hàng
+├── checkout.php        # Thanh toán
+├── place-order.php     # Xử lý đặt hàng
+├── payment.php         # Trang QR chuyển khoản
+├── order_success.php   # Xác nhận đặt hàng thành công
+└── shop_db.sql         # File database
+```
+
+---
+
+## Tính năng chính
+
+- Xem sản phẩm, lọc theo danh mục / giới tính / sale / từ khóa
+- Giỏ hàng (session-based), chọn màu + size + số lượng
+- Thanh toán với bản đồ chọn địa chỉ (OpenStreetMap), phí ship tính tự động
+- Thanh toán chuyển khoản qua QR (đếm ngược 10 phút)
+- Khách hàng có thể **hủy đơn** khi đơn ở trạng thái `Chờ xử lý`
+- Admin quản lý sản phẩm (đa ảnh, biến thể màu/size/giá/stock), danh mục, đơn hàng
+
+---
+
+## Xử lý lỗi thường gặp
+
+**Lỗi kết nối database**
+Kiểm tra lại `$password` trong `config/database.php` và đảm bảo MySQL đang chạy.
+
+**Trang trắng hoàn toàn**
+Bật hiển thị lỗi PHP bằng cách thêm vào đầu file lỗi:
+```php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+```
+
+**Upload ảnh không được**
+Kiểm tra thư mục `uploads/` có quyền ghi (chmod 755 trên Linux/macOS).
+
+**Phí ship không tính được**
+Trình duyệt cần cho phép truy cập vị trí (Geolocation). Kiểm tra console nếu bản đồ không load.
